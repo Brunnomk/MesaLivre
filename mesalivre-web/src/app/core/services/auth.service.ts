@@ -37,7 +37,7 @@ export type OtpPurpose = 'LOGIN' | 'REGISTER' | 'RESET_PASSWORD';
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly apiUrl = 'https://mesalivre-api.onrender.com/api/auth';
+  private readonly apiUrl = '/api/auth';
 
   constructor(private http: HttpClient) {}
 

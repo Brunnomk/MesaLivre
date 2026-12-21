@@ -24,7 +24,7 @@ export interface RestaurantePublicoDto {
 })
 export class PublicRestauranteService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'https://mesalivre-api.onrender.com/api/public/r';
+  private readonly baseUrl = '/api/public/r';
 
   buscarPorSlug(slug: string): Observable<RestaurantePublicoDto> {
     return this.http.get<RestaurantePublicoDto>(
