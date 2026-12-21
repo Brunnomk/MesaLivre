@@ -3,6 +3,7 @@ package com.brunno.mesalivre.dto.auth;
 public record CadastroUsuarioRequest(
         String nome,
         String email,
-        String senha
+        String senha,
+        Long restauranteId
 ) {
 }

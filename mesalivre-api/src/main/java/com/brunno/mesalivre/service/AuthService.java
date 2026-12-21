@@ -4,7 +4,9 @@ import com.brunno.mesalivre.dto.auth.CadastroUsuarioRequest;
 import com.brunno.mesalivre.dto.auth.LoginRequest;
 import com.brunno.mesalivre.dto.auth.UsuarioResponse;
 import com.brunno.mesalivre.enums.PerfilUsuario;
+import com.brunno.mesalivre.model.Restaurante;
 import com.brunno.mesalivre.model.Usuario;
+import com.brunno.mesalivre.repository.RestauranteRepository;
 import com.brunno.mesalivre.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ import java.util.regex.Pattern;
 public class AuthService {
 
     private final UsuarioRepository usuarioRepository;
+    private final RestauranteRepository restauranteRepository;
     private final SenhaService senhaService;
 
     private static final Pattern EMAIL_PATTERN =
@@ -43,11 +46,21 @@ public class AuthService {
             throw new RuntimeException("Este e-mail já está cadastrado.");
         }
 
+        Restaurante restaurante = null;
+        PerfilUsuario perfil = PerfilUsuario.CUSTOMER;
+
+        if (request.restauranteId() != null) {
+            restaurante = restauranteRepository.findById(request.restauranteId())
+                    .orElseThrow(() -> new RuntimeException("Restaurante não encontrado."));
+            perfil = PerfilUsuario.RESTAURANT_OWNER;
+        }
+
         Usuario usuario = Usuario.builder()
                 .nome(nome)
                 .email(email)
                 .senha(senhaService.gerarHash(senha))
-                .perfil(PerfilUsuario.ADMIN)
+                .perfil(perfil)
+                .restaurante(restaurante)
                 .dataCriacao(LocalDateTime.now())
                 .build();
 
