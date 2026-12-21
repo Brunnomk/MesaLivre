@@ -1,5 +1,6 @@
 package com.brunno.mesalivre.service;
 
+import com.brunno.mesalivre.dto.auth.AuthResponse;
 import com.brunno.mesalivre.dto.auth.CadastroUsuarioRequest;
 import com.brunno.mesalivre.dto.auth.LoginRequest;
 import com.brunno.mesalivre.dto.auth.UsuarioResponse;
@@ -8,6 +9,7 @@ import com.brunno.mesalivre.model.Restaurante;
 import com.brunno.mesalivre.model.Usuario;
 import com.brunno.mesalivre.repository.RestauranteRepository;
 import com.brunno.mesalivre.repository.UsuarioRepository;
+import com.brunno.mesalivre.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -21,11 +23,12 @@ public class AuthService {
     private final UsuarioRepository usuarioRepository;
     private final RestauranteRepository restauranteRepository;
     private final SenhaService senhaService;
+    private final JwtService jwtService;
 
     private static final Pattern EMAIL_PATTERN =
-            Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+            Pattern.compile("^[^\s@]+@[^\s@]+\.[^\s@]+$");
 
-    public UsuarioResponse cadastrar(CadastroUsuarioRequest request) {
+    public AuthResponse cadastrar(CadastroUsuarioRequest request) {
         String nome = tratarTexto(request.nome());
         String email = tratarEmail(request.email());
         String senha = request.senha() == null ? "" : request.senha().trim();
@@ -65,11 +68,12 @@ public class AuthService {
                 .build();
 
         Usuario usuarioSalvo = usuarioRepository.save(usuario);
+        String token = jwtService.gerarToken(usuarioSalvo);
 
-        return converterParaResponse(usuarioSalvo);
+        return AuthResponse.of(token, converterParaResponse(usuarioSalvo));
     }
 
-    public UsuarioResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
         String email = tratarEmail(request.email());
         String senha = request.senha() == null ? "" : request.senha();
 
@@ -86,7 +90,9 @@ public class AuthService {
             throw new RuntimeException("E-mail ou senha inválidos.");
         }
 
-        return converterParaResponse(usuario);
+        String token = jwtService.gerarToken(usuario);
+
+        return AuthResponse.of(token, converterParaResponse(usuario));
     }
 
     private UsuarioResponse converterParaResponse(Usuario usuario) {
