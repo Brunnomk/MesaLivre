@@ -19,6 +19,9 @@ public class Restaurante {
     @Column(nullable = false)
     private String nome;
 
+    @Column(unique = true, length = 120)
+    private String slug;
+
     @Column(nullable = false)
     private String endereco;
 

@@ -9,6 +9,7 @@ import com.brunno.mesalivre.repository.ClienteRepository;
 import com.brunno.mesalivre.repository.MesaRepository;
 import com.brunno.mesalivre.repository.ReservaRepository;
 import com.brunno.mesalivre.repository.RestauranteRepository;
+import com.brunno.mesalivre.security.TenantContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -24,45 +25,53 @@ public class ReservaService {
     private final RestauranteRepository restauranteRepository;
     private final MesaRepository mesaRepository;
     private final ClienteRepository clienteRepository;
+    private final TenantContext tenantContext;
+
+    private Long resolverTenantId(Long informado) {
+        Long tenantToken = tenantContext.requireRestauranteId();
+        if (informado != null && !informado.equals(tenantToken)) {
+            throw new SecurityException("Acesso negado para outro restaurante");
+        }
+        return tenantToken;
+    }
 
     public List<Reserva> listarTodas() {
-        return reservaRepository.findAll();
+        return reservaRepository.findByRestauranteId(tenantContext.requireRestauranteId());
     }
 
     public List<Reserva> listarPorRestaurante(Long restauranteId) {
-        return reservaRepository.findByRestauranteId(restauranteId);
+        return reservaRepository.findByRestauranteId(resolverTenantId(restauranteId));
     }
 
     public List<Reserva> listarPorMesa(Long mesaId) {
-        return reservaRepository.findByMesaId(mesaId);
+        return reservaRepository.findByRestauranteIdAndMesaId(tenantContext.requireRestauranteId(), mesaId);
     }
 
     public List<Reserva> listarPorCliente(Long clienteId) {
-        return reservaRepository.findByClienteId(clienteId);
+        return reservaRepository.findByRestauranteIdAndClienteId(tenantContext.requireRestauranteId(), clienteId);
     }
 
     public List<Reserva> listarPorData(LocalDate data) {
-        return reservaRepository.findByData(data);
+        return reservaRepository.findByRestauranteIdAndData(tenantContext.requireRestauranteId(), data);
     }
 
     public Reserva buscarPorId(Long id) {
-        return reservaRepository.findById(id)
+        Long restauranteId = tenantContext.requireRestauranteId();
+        return reservaRepository.findByIdAndRestauranteId(id, restauranteId)
                 .orElseThrow(() -> new RuntimeException("Reserva não encontrada"));
     }
 
     public Reserva criar(Long restauranteId, Long mesaId, Long clienteId, Reserva reserva) {
-        Restaurante restaurante = restauranteRepository.findById(restauranteId)
+        Long tenantId = resolverTenantId(restauranteId);
+
+        Restaurante restaurante = restauranteRepository.findById(tenantId)
                 .orElseThrow(() -> new RuntimeException("Restaurante não encontrado"));
 
-        Mesa mesa = mesaRepository.findById(mesaId)
-                .orElseThrow(() -> new RuntimeException("Mesa não encontrada"));
+        Mesa mesa = mesaRepository.findByIdAndRestauranteId(mesaId, tenantId)
+                .orElseThrow(() -> new RuntimeException("Mesa não encontrada para este restaurante"));
 
-        Cliente cliente = clienteRepository.findById(clienteId)
-                .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
-
-        if (!mesa.getRestaurante().getId().equals(restaurante.getId())) {
-            throw new RuntimeException("A mesa não pertence ao restaurante informado");
-        }
+        Cliente cliente = clienteRepository.findByIdAndRestauranteId(clienteId, tenantId)
+                .orElseThrow(() -> new RuntimeException("Cliente não encontrado para este restaurante"));
 
         if (reserva.getData().isBefore(LocalDate.now())) {
             throw new RuntimeException("Não é possível criar reserva em data passada");
@@ -81,6 +90,7 @@ public class ReservaService {
         }
 
         boolean existeConflito = reservaRepository.existsConflitoHorario(
+                tenantId,
                 mesaId,
                 reserva.getData(),
                 reserva.getHoraInicio(),

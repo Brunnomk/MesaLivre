@@ -37,14 +37,21 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 Claims claims = jwtService.extrairClaims(token);
                 String email = claims.getSubject();
                 String perfil = claims.get("perfil", String.class);
+                Number uidNumber = claims.get("uid", Number.class);
+                Number restauranteIdNumber = claims.get("restauranteId", Number.class);
+
+                Long uid = uidNumber != null ? uidNumber.longValue() : null;
+                Long restauranteId = restauranteIdNumber != null ? restauranteIdNumber.longValue() : null;
 
                 if (email != null && usuarioRepository.existsByEmail(email)) {
                     List<SimpleGrantedAuthority> authorities = perfil != null
                             ? List.of(new SimpleGrantedAuthority("ROLE_" + perfil))
                             : List.of();
 
+                    AuthenticatedUser principal = new AuthenticatedUser(uid, email, perfil, restauranteId);
+
                     UsernamePasswordAuthenticationToken auth =
-                            new UsernamePasswordAuthenticationToken(email, null, authorities);
+                            new UsernamePasswordAuthenticationToken(principal, null, authorities);
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 }
             }

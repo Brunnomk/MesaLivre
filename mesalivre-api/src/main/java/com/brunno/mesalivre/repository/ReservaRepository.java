@@ -9,16 +9,19 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     List<Reserva> findByRestauranteId(Long restauranteId);
 
-    List<Reserva> findByMesaId(Long mesaId);
+    Optional<Reserva> findByIdAndRestauranteId(Long id, Long restauranteId);
 
-    List<Reserva> findByClienteId(Long clienteId);
+    List<Reserva> findByRestauranteIdAndMesaId(Long restauranteId, Long mesaId);
 
-    List<Reserva> findByData(LocalDate data);
+    List<Reserva> findByRestauranteIdAndClienteId(Long restauranteId, Long clienteId);
+
+    List<Reserva> findByRestauranteIdAndData(Long restauranteId, LocalDate data);
 
     boolean existsByClienteId(Long clienteId);
 
@@ -27,13 +30,15 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     @Query("""
             SELECT COUNT(r) > 0
             FROM Reserva r
-            WHERE r.mesa.id = :mesaId
+            WHERE r.restaurante.id = :restauranteId
+              AND r.mesa.id = :mesaId
               AND r.data = :data
               AND r.status <> :statusCancelada
               AND r.horaInicio < :horaFim
               AND r.horaFim > :horaInicio
             """)
     boolean existsConflitoHorario(
+            @Param("restauranteId") Long restauranteId,
             @Param("mesaId") Long mesaId,
             @Param("data") LocalDate data,
             @Param("horaInicio") LocalTime horaInicio,

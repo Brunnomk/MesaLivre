@@ -5,6 +5,7 @@ import com.brunno.mesalivre.model.Restaurante;
 import com.brunno.mesalivre.repository.MesaRepository;
 import com.brunno.mesalivre.repository.ReservaRepository;
 import com.brunno.mesalivre.repository.RestauranteRepository;
+import com.brunno.mesalivre.security.TenantContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,26 +18,36 @@ public class MesaService {
     private final MesaRepository mesaRepository;
     private final RestauranteRepository restauranteRepository;
     private final ReservaRepository reservaRepository;
+    private final TenantContext tenantContext;
+
+    private Long resolverTenantId(Long informado) {
+        Long tenantToken = tenantContext.requireRestauranteId();
+        if (informado != null && !informado.equals(tenantToken)) {
+            throw new SecurityException("Acesso negado para outro restaurante");
+        }
+        return tenantToken;
+    }
 
     public List<Mesa> listarTodas() {
-        return mesaRepository.findAll();
+        return mesaRepository.findByRestauranteId(tenantContext.requireRestauranteId());
     }
 
     public Mesa buscarPorId(Long id) {
-        return mesaRepository.findById(id)
+        Long restauranteId = tenantContext.requireRestauranteId();
+        return mesaRepository.findByIdAndRestauranteId(id, restauranteId)
                 .orElseThrow(() -> new RuntimeException("Mesa não encontrada"));
     }
 
     public List<Mesa> listarPorRestaurante(Long restauranteId) {
-        return mesaRepository.findByRestauranteId(restauranteId);
+        return mesaRepository.findByRestauranteId(resolverTenantId(restauranteId));
     }
 
     public Mesa criar(Long restauranteId, Mesa mesa) {
-        Restaurante restaurante = restauranteRepository.findById(restauranteId)
+        Long tenantId = resolverTenantId(restauranteId);
+        Restaurante restaurante = restauranteRepository.findById(tenantId)
                 .orElseThrow(() -> new RuntimeException("Restaurante não encontrado"));
 
         mesa.setRestaurante(restaurante);
-
         return mesaRepository.save(mesa);
     }
 
@@ -54,9 +65,7 @@ public class MesaService {
     public void excluir(Long id) {
         Mesa mesa = buscarPorId(id);
 
-        boolean mesaPossuiReservas = reservaRepository.existsByMesaId(id);
-
-        if (mesaPossuiReservas) {
+        if (reservaRepository.existsByMesaId(id)) {
             throw new RuntimeException("Não é possível excluir esta mesa porque existem reservas associadas.");
         }
 
