@@ -1,5 +1,8 @@
 package com.brunno.mesalivre.enums;
 
 public enum PerfilUsuario {
-    ADMIN
+    ADMIN,
+    RESTAURANT_OWNER,
+    STAFF,
+    CUSTOMER
 }

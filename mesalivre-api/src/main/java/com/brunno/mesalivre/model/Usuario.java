@@ -37,6 +37,10 @@ public class Usuario {
     @Column(nullable = false)
     private PerfilUsuario perfil;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "restaurante_id")
+    private Restaurante restaurante;
+
     @Column(nullable = false)
     private LocalDateTime dataCriacao;
 }
