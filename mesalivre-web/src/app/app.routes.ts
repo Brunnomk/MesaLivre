@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { Home } from './pages/home/home';
 import { Login } from './pages/login/login';
 import { Cadastro } from './pages/cadastro/cadastro';
+import { EsqueciSenha } from './pages/esqueci-senha/esqueci-senha';
+import { RestaurantePublico } from './pages/restaurante-publico/restaurante-publico';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Reservas } from './pages/reservas/reservas';
 import { NovaReserva } from './pages/nova-reserva/nova-reserva';
@@ -26,6 +28,14 @@ export const routes: Routes = [
   {
     path: 'cadastro',
     component: Cadastro,
+  },
+  {
+    path: 'esqueci-senha',
+    component: EsqueciSenha,
+  },
+  {
+    path: 'r/:slug',
+    component: RestaurantePublico,
   },
   {
     path: 'dashboard',

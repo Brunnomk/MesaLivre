@@ -1,0 +1,41 @@
+<main class="public-r">
+  @if (carregando) {
+    <p class="public-r__status">Carregando restaurante...</p>
+  } @else if (erro) {
+    <section class="public-r__card">
+      <h1>Ops</h1>
+      <p>{{ erro }}</p>
+      <a routerLink="/">Voltar ao início</a>
+    </section>
+  } @else if (restaurante) {
+    <header class="public-r__header">
+      <h1>{{ restaurante.nome }}</h1>
+      @if (restaurante.endereco) {
+        <p>{{ restaurante.endereco }}</p>
+      }
+      @if (restaurante.telefone) {
+        <p>{{ restaurante.telefone }}</p>
+      }
+    </header>
+
+    <section class="public-r__mesas">
+      <h2>Mesas disponíveis</h2>
+
+      @if (restaurante.mesasDisponiveis.length === 0) {
+        <p class="public-r__empty">Nenhuma mesa disponível no momento.</p>
+      } @else {
+        <div class="public-r__grid">
+          @for (mesa of restaurante.mesasDisponiveis; track mesa.id) {
+            <article class="mesa-card">
+              <strong>Mesa {{ mesa.numero }}</strong>
+              <span>Capacidade: {{ mesa.capacidade }} pessoas</span>
+              @if (mesa.localizacao) {
+                <small>{{ mesa.localizacao }}</small>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>

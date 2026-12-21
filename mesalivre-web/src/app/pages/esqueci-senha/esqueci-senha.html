@@ -1,0 +1,48 @@
+<section class="auth-reset">
+  <div class="auth-reset__card">
+    <h1>Recuperar senha</h1>
+    <p class="auth-reset__subtitle">
+      @if (etapa === 'SOLICITAR') {
+        Enviaremos um código OTP para o seu e-mail.
+      } @else {
+        Digite o código recebido e sua nova senha.
+      }
+    </p>
+
+    @if (mensagem) {
+      <div class="alert alert--ok">{{ mensagem }}</div>
+    }
+    @if (erro) {
+      <div class="alert alert--err">{{ erro }}</div>
+    }
+
+    @if (etapa === 'SOLICITAR') {
+      <form (ngSubmit)="solicitarCodigo()">
+        <label>
+          E-mail
+          <input type="email" [(ngModel)]="email" name="email" required placeholder="voce@restaurante.com" />
+        </label>
+        <button type="submit" [disabled]="carregando">
+          {{ carregando ? 'Enviando...' : 'Enviar código' }}
+        </button>
+      </form>
+    } @else {
+      <form (ngSubmit)="redefinirSenha()">
+        <label>
+          Código OTP
+          <input type="text" [(ngModel)]="codigo" name="codigo" required placeholder="000000" />
+        </label>
+        <label>
+          Nova senha
+          <input type="password" [(ngModel)]="novaSenha" name="novaSenha" required minlength="6" />
+        </label>
+        <button type="submit" [disabled]="carregando">
+          {{ carregando ? 'Salvando...' : 'Atualizar senha' }}
+        </button>
+        <button type="button" class="link-btn" (click)="etapa = 'SOLICITAR'">Reenviar código</button>
+      </form>
+    }
+
+    <a routerLink="/login" class="auth-reset__back">Voltar para o login</a>
+  </div>
+</section>

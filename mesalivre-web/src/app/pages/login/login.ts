@@ -56,7 +56,14 @@ export class Login {
       )
       .subscribe({
         next: (usuario) => {
-          this.authService.salvarSessao(usuario, false);
+          const usuarioSessao =
+              (usuario as { usuario?: typeof usuario }).usuario ??
+              (usuario as { id?: number }).id !== undefined
+                ? (usuario as { usuario?: any }).usuario ?? usuario
+                : this.authService.obterUsuarioLogado();
+            if (usuarioSessao) {
+              this.authService.salvarSessao(usuarioSessao, false);
+            }
           void this.router.navigate(['/dashboard']);
         },
         error: (erro) => {
