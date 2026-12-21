@@ -26,7 +26,7 @@ public class AuthService {
     private final JwtService jwtService;
 
     private static final Pattern EMAIL_PATTERN =
-            Pattern.compile("^[^\s@]+@[^\s@]+\.[^\s@]+$");
+            Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     public AuthResponse cadastrar(CadastroUsuarioRequest request) {
         String nome = tratarTexto(request.nome());
