@@ -1,48 +1,115 @@
-<section class="auth-reset">
-  <div class="auth-reset__card">
-    <h1>Recuperar senha</h1>
-    <p class="auth-reset__subtitle">
-      @if (etapa === 'SOLICITAR') {
-        Enviaremos um código OTP para o seu e-mail.
-      } @else {
-        Digite o código recebido e sua nova senha.
-      }
-    </p>
+<main class="login-page">
+  <section class="login-card">
+    <div class="login-header">
+      <span class="logo">MesaLivre</span>
+      <h1>Recuperar senha</h1>
+      <p>
+        @if (etapa === 'SOLICITAR') {
+          Enviaremos um código OTP para o seu e-mail.
+        } @else {
+          Digite o código recebido e sua nova senha.
+        }
+      </p>
+    </div>
 
     @if (mensagem) {
-      <div class="alert alert--ok">{{ mensagem }}</div>
+      <div class="login-alert">
+        {{ mensagem }}
+      </div>
     }
+
     @if (erro) {
-      <div class="alert alert--err">{{ erro }}</div>
+      <div class="login-alert">
+        {{ erro }}
+      </div>
     }
 
     @if (etapa === 'SOLICITAR') {
-      <form (ngSubmit)="solicitarCodigo()">
+      <form class="login-form" (ngSubmit)="solicitarCodigo()">
         <label>
           E-mail
-          <input type="email" [(ngModel)]="email" name="email" required placeholder="voce@restaurante.com" />
+
+          <input
+            type="email"
+            name="email"
+            placeholder="admin@mesalivre.com"
+            [(ngModel)]="email"
+            required
+          />
         </label>
+
         <button type="submit" [disabled]="carregando">
           {{ carregando ? 'Enviando...' : 'Enviar código' }}
         </button>
       </form>
     } @else {
-      <form (ngSubmit)="redefinirSenha()">
+      <form class="login-form" (ngSubmit)="redefinirSenha()">
         <label>
           Código OTP
-          <input type="text" [(ngModel)]="codigo" name="codigo" required placeholder="000000" />
+
+          <input
+            type="text"
+            name="codigo"
+            placeholder="000000"
+            [(ngModel)]="codigo"
+            required
+          />
         </label>
+
         <label>
           Nova senha
-          <input type="password" [(ngModel)]="novaSenha" name="novaSenha" required minlength="6" />
+
+          <input
+            type="password"
+            name="novaSenha"
+            placeholder="Mínimo de 6 caracteres"
+            [(ngModel)]="novaSenha"
+            minlength="6"
+            required
+          />
         </label>
+
         <button type="submit" [disabled]="carregando">
           {{ carregando ? 'Salvando...' : 'Atualizar senha' }}
         </button>
-        <button type="button" class="link-btn" (click)="etapa = 'SOLICITAR'">Reenviar código</button>
+
+        <button type="button" (click)="etapa = 'SOLICITAR'">
+          Reenviar código
+        </button>
       </form>
     }
 
-    <a routerLink="/login" class="auth-reset__back">Voltar para o login</a>
-  </div>
-</section>
+    <div class="login-footer">
+      <a routerLink="/login">Voltar para o login</a>
+      <a routerLink="/">Voltar para início</a>
+    </div>
+  </section>
+
+  <section class="login-info">
+    <span class="badge">Painel administrativo</span>
+
+    <h2>Controle suas reservas com clareza.</h2>
+
+    <p>
+      Consulte disponibilidade, organize mesas, acompanhe clientes e evite
+      conflitos de horário em uma interface moderna.
+    </p>
+
+    <div class="stats">
+      <div>
+        <strong>24</strong>
+        <span>Reservas hoje</span>
+      </div>
+
+      <div>
+        <strong>16</strong>
+        <span>Mesas ativas</span>
+      </div>
+
+      <div>
+        <strong>98%</strong>
+        <span>Ocupação</span>
+      </div>
+    </div>
+  </section>
+</main>
