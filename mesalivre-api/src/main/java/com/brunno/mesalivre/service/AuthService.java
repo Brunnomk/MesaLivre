@@ -77,11 +77,16 @@ public class AuthService {
     }
 
     private UsuarioResponse converterParaResponse(Usuario usuario) {
+        Long restauranteId = usuario.getRestaurante() != null
+                ? usuario.getRestaurante().getId()
+                : null;
+
         return new UsuarioResponse(
                 usuario.getId(),
                 usuario.getNome(),
                 usuario.getEmail(),
-                usuario.getPerfil()
+                usuario.getPerfil(),
+                restauranteId
         );
     }
 
