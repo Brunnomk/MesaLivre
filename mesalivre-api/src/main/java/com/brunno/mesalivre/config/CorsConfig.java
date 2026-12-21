@@ -17,7 +17,9 @@ public class CorsConfig {
                 registry.addMapping("/api/**")
                         .allowedOrigins(
                                 "http://localhost:4200",
-                                "https://mesa-livre-nine.vercel.app"
+                                "https://mesa-livre-nine.vercel.app",
+                                "https://www.mesalivre.com",
+                                "https://mesalivre.com"
                         )
                         .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                         .allowedHeaders("*");
