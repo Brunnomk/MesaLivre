@@ -8,6 +8,9 @@
       <a routerLink="/">Voltar ao início</a>
     </section>
   } @else if (restaurante) {
+    @let mesas = restaurante.mesasDisponiveis ?? [];
+    @let menu = restaurante.menuDoDia ?? [];
+
     <header class="public-r__header">
       <h1>{{ restaurante.nome }}</h1>
       @if (restaurante.endereco) {
@@ -21,16 +24,41 @@
     <section class="public-r__mesas">
       <h2>Mesas disponíveis</h2>
 
-      @if (restaurante.mesasDisponiveis.length === 0) {
+      @if (mesas.length === 0) {
         <p class="public-r__empty">Nenhuma mesa disponível no momento.</p>
       } @else {
         <div class="public-r__grid">
-          @for (mesa of restaurante.mesasDisponiveis; track mesa.id) {
+          @for (mesa of mesas; track mesa.id) {
             <article class="mesa-card">
               <strong>Mesa {{ mesa.numero }}</strong>
               <span>Capacidade: {{ mesa.capacidade }} pessoas</span>
               @if (mesa.localizacao) {
                 <small>{{ mesa.localizacao }}</small>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="public-r__menu">
+      <h2>Menu do Dia</h2>
+
+      @if (menu.length === 0) {
+        <p class="public-r__empty">Nenhum prato do dia publicado no momento.</p>
+      } @else {
+        <div class="public-r__grid">
+          @for (item of menu; track item.id) {
+            <article class="menu-card">
+              <div class="menu-card__top">
+                <strong>{{ item.nome }}</strong>
+                <span class="menu-card__price">{{ item.preco | number:'1.2-2' }}</span>
+              </div>
+              @if (item.categoria) {
+                <small class="menu-card__cat">{{ item.categoria }}</small>
+              }
+              @if (item.descricao) {
+                <p>{{ item.descricao }}</p>
               }
             </article>
           }

@@ -10,6 +10,16 @@ export interface MesaPublicaDto {
   disponivel: boolean;
 }
 
+export interface MenuItemPublicoDto {
+  imagemUrl?: string | null;
+  id: number;
+  nome: string;
+  descricao: string | null;
+  preco: number;
+  categoria: string;
+  disponivelHoje: boolean;
+}
+
 export interface RestaurantePublicoDto {
   id: number;
   nome: string;
@@ -17,6 +27,7 @@ export interface RestaurantePublicoDto {
   endereco: string | null;
   telefone: string | null;
   mesasDisponiveis: MesaPublicaDto[];
+  menuDoDia: MenuItemPublicoDto[];
 }
 
 @Injectable({

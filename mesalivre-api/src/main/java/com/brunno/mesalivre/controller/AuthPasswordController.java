@@ -3,10 +3,10 @@ package com.brunno.mesalivre.controller;
 import com.brunno.mesalivre.auth.otp.OtpAuthService;
 import com.brunno.mesalivre.model.Usuario;
 import com.brunno.mesalivre.repository.UsuarioRepository;
+import com.brunno.mesalivre.service.SenhaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Locale;
@@ -19,7 +19,7 @@ public class AuthPasswordController {
 
     private final OtpAuthService otpAuthService;
     private final UsuarioRepository usuarioRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final SenhaService senhaService;
 
     public record ResetPasswordBody(String email, String code, String newPassword) {}
 
@@ -46,7 +46,7 @@ public class AuthPasswordController {
                     .body(Map.of("error", "Usuário não encontrado"));
         }
 
-        usuario.setSenha(passwordEncoder.encode(body.newPassword()));
+        usuario.setSenha(senhaService.gerarHash(body.newPassword()));
         usuarioRepository.save(usuario);
 
         return ResponseEntity.ok(Map.of("status", "PASSWORD_UPDATED"));

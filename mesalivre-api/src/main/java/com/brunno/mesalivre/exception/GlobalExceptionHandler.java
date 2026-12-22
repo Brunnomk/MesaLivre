@@ -1,16 +1,45 @@
 package com.brunno.mesalivre.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErroResposta> tratarResponseStatusException(
+            ResponseStatusException exception,
+            HttpServletRequest request
+    ) {
+        HttpStatusCode statusCode = exception.getStatusCode();
+        HttpStatus resolved = HttpStatus.resolve(statusCode.value());
+        String reason = resolved != null ? resolved.getReasonPhrase() : statusCode.toString();
+        String message = exception.getReason() != null ? exception.getReason() : reason;
+
+        ErroResposta erroResposta = new ErroResposta(
+                LocalDateTime.now(),
+                statusCode.value(),
+                reason,
+                message,
+                request.getRequestURI()
+        );
+
+        return ResponseEntity
+                .status(statusCode)
+                .body(erroResposta);
+    }
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErroResposta> tratarRuntimeException(
@@ -53,6 +82,7 @@ public class GlobalExceptionHandler {
             Exception exception,
             HttpServletRequest request
     ) {
+        log.error("Erro nao tratado em {}", request.getRequestURI(), exception);
         ErroResposta erroResposta = new ErroResposta(
                 LocalDateTime.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),

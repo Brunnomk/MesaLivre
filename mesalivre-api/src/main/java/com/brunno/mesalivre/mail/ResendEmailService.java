@@ -18,7 +18,7 @@ public class ResendEmailService {
 
     public ResendEmailService(
             @Value("${resend.api-key:}") String apiKey,
-            @Value("${resend.from:noreply@mesallivre.com}") String from
+            @Value("${resend.from:${MAIL_FROM:noreply@mesalivre.com}}") String from
     ) {
         this.apiKey = apiKey;
         this.from = from;

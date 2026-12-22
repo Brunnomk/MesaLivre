@@ -121,6 +121,22 @@
             <div class="actions-cell">
               <button
                 type="button"
+                class="secondary-button"
+                (click)="copiarLink(restaurante)"
+              >
+                {{ linkCopiadoId === restaurante.id ? 'Link copiado!' : 'Copiar link' }}
+              </button>
+
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="abrirQrCode(restaurante)"
+              >
+                QR Code
+              </button>
+
+              <button
+                type="button"
                 class="delete-button"
                 (click)="excluirRestaurante(restaurante)"
               >
@@ -136,4 +152,18 @@
       </div>
     </section>
   </section>
+
+  @if (qrDataUrl && qrSlugAtivo) {
+    <div class="qr-backdrop" (click)="fecharQrCode()">
+      <div class="qr-modal" (click)="$event.stopPropagation()">
+        <h3>{{ qrNomeAtivo }} — /r/{{ qrSlugAtivo }}</h3>
+        <img [src]="qrDataUrl" [alt]="'QR Code de ' + qrSlugAtivo" />
+        <p>QR Code estático: serve para o menu e pratos do dia sem reimprimir.</p>
+        <div class="qr-actions">
+          <button type="button" (click)="baixarQrPng()">Baixar PNG</button>
+          <button type="button" (click)="fecharQrCode()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  }
 </main>

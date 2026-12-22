@@ -14,6 +14,7 @@ import { NovoCliente } from './pages/novo-cliente/novo-cliente';
 import { Restaurantes } from './pages/restaurantes/restaurantes';
 import { NovoRestaurante } from './pages/novo-restaurante/novo-restaurante';
 import { Disponibilidade } from './pages/disponibilidade/disponibilidade';
+import { MenuDia } from './pages/menu-dia/menu-dia';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -85,6 +86,11 @@ export const routes: Routes = [
   {
     path: 'disponibilidade',
     component: Disponibilidade,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'menu',
+    component: MenuDia,
     canActivate: [authGuard],
   },
   {
