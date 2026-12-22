@@ -238,10 +238,16 @@ export class ReservaService {
   private converterReservaBackendParaFrontend(reservaBackend: any): Reserva {
     return {
       id: reservaBackend.id,
-      cliente: reservaBackend.cliente?.nome ?? 'Cliente não informado',
-      mesa: reservaBackend.mesa?.numero
-        ? `Mesa ${String(reservaBackend.mesa.numero).padStart(2, '0')}`
-        : 'Mesa não informada',
+      cliente:
+        reservaBackend.clienteNome ??
+        reservaBackend.cliente?.nome ??
+        'Cliente não informado',
+      mesa:
+        reservaBackend.mesaNumero != null
+          ? `Mesa ${String(reservaBackend.mesaNumero).padStart(2, '0')}`
+          : reservaBackend.mesa?.numero != null
+            ? `Mesa ${String(reservaBackend.mesa.numero).padStart(2, '0')}`
+            : 'Mesa não informada',
       data: this.formatarDataBackendParaFrontend(reservaBackend.data),
       horario: `${this.formatarHora(reservaBackend.horaInicio)} - ${this.formatarHora(
         reservaBackend.horaFim,

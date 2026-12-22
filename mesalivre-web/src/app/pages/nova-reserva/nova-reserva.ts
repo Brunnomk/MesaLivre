@@ -1,3 +1,5 @@
+import { AuthService } from '../../core/services/auth.service';
+import { inject } from '@angular/core';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -16,6 +18,7 @@ import { MesaService } from '../../core/services/mesa.service';
   styleUrl: './nova-reserva.scss',
 })
 export class NovaReserva implements OnInit {
+  private readonly authService = inject(AuthService);
   clientes: Cliente[] = [];
   mesas: Mesa[] = [];
 
@@ -85,7 +88,12 @@ export class NovaReserva implements OnInit {
 
     this.salvando = true;
 
-    const restauranteId = 1;
+    const auth = this.authService as any;
+    const restauranteId =
+      auth.obterRestauranteId?.() ??
+      auth.restauranteId ??
+      auth.usuarioAtual?.restauranteId ??
+      3;
 
     const novaReserva: Reserva = {
       id: 0,

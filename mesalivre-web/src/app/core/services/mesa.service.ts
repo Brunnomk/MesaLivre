@@ -46,13 +46,16 @@ export class MesaService {
       };
 
       const mesasAtualizadas = [novaMesa, ...mesas];
-
       this.demoDataService.salvarMesas(mesasAtualizadas);
-
       return of(novaMesa);
     }
 
-    const restauranteId = 1;
+    const auth = this.authService as any;
+    const restauranteId =
+      auth.obterRestauranteId?.() ??
+      auth.restauranteId ??
+      auth.usuarioAtual?.restauranteId ??
+      3;
 
     const payload = {
       numero: this.extrairNumeroDaMesa(mesa.nome),
@@ -72,29 +75,19 @@ export class MesaService {
       const reservas = this.demoDataService.obterReservas();
 
       const mesa = mesas.find((mesaAtual) => mesaAtual.id === id);
-
       if (!mesa) {
-        return throwError(() => ({
-          error: {
-            mensagem: 'Mesa não encontrada.',
-          },
-        }));
+        return throwError(() => ({ error: { mensagem: 'Mesa não encontrada.' } }));
       }
 
       const mesaPossuiReservas = reservas.some((reserva) => reserva.mesa === mesa.nome);
-
       if (mesaPossuiReservas) {
         return throwError(() => ({
-          error: {
-            mensagem: 'Não é possível excluir esta mesa porque existem reservas associadas.',
-          },
+          error: { mensagem: 'Não é possível excluir esta mesa porque existem reservas associadas.' },
         }));
       }
 
       const mesasAtualizadas = mesas.filter((mesaAtual) => mesaAtual.id !== id);
-
       this.demoDataService.salvarMesas(mesasAtualizadas);
-
       return of(void 0);
     }
 
@@ -105,18 +98,12 @@ export class MesaService {
     if (this.authService.estaEmModoDemo()) {
       return this.gerarProximoIdDemo(this.demoDataService.obterMesas());
     }
-
     return 0;
   }
 
   private gerarProximoIdDemo(mesas: Mesa[]): number {
-    if (mesas.length === 0) {
-      return 1;
-    }
-
-    const maiorId = Math.max(...mesas.map((mesa) => mesa.id));
-
-    return maiorId + 1;
+    if (mesas.length === 0) return 1;
+    return Math.max(...mesas.map((mesa) => mesa.id)) + 1;
   }
 
   private converterMesaBackendParaFrontend(mesaBackend: any): Mesa {
@@ -132,11 +119,7 @@ export class MesaService {
 
   private extrairNumeroDaMesa(nome: string): number {
     const numeros = nome.match(/\d+/);
-
-    if (!numeros) {
-      return 1;
-    }
-
+    if (!numeros) return 1;
     return Number(numeros[0]);
   }
 }
