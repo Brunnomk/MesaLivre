@@ -88,12 +88,12 @@ export class NovaReserva implements OnInit {
 
     this.salvando = true;
 
-    const auth = this.authService as any;
-    const restauranteId =
-      auth.obterRestauranteId?.() ??
-      auth.restauranteId ??
-      auth.usuarioAtual?.restauranteId ??
-      3;
+    const restauranteId = this.authService.obterRestauranteId();
+    if (!restauranteId) {
+      this.salvando = false;
+      alert('Restaurante não identificado na sessão. Faça login novamente.');
+      return;
+    }
 
     const novaReserva: Reserva = {
       id: 0,

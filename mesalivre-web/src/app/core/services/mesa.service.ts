@@ -50,12 +50,10 @@ export class MesaService {
       return of(novaMesa);
     }
 
-    const auth = this.authService as any;
-    const restauranteId =
-      auth.obterRestauranteId?.() ??
-      auth.restauranteId ??
-      auth.usuarioAtual?.restauranteId ??
-      3;
+    const restauranteId = this.authService.obterRestauranteId();
+    if (!restauranteId) {
+      return throwError(() => new Error('Restaurante não identificado na sessão. Faça login novamente.'));
+    }
 
     const payload = {
       numero: this.extrairNumeroDaMesa(mesa.nome),

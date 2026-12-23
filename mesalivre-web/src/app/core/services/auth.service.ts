@@ -116,6 +116,10 @@ export class AuthService {
     return JSON.parse(usuarioSalvo) as UsuarioLogado;
   }
 
+  obterRestauranteId(): number | null {
+    return this.obterUsuarioLogado()?.restauranteId ?? null;
+  }
+
   estaLogado(): boolean {
     return !!this.obterUsuarioLogado();
   }
