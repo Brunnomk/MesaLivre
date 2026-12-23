@@ -24,7 +24,7 @@ export interface UsuarioLogado {
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly apiUrl = 'https://mesalivre-api.onrender.com/api/auth';
+  private readonly apiUrl = 'http://192.168.1.233:8080/api/auth';
 
   constructor(private http: HttpClient) {}
 

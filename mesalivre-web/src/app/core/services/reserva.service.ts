@@ -9,7 +9,7 @@ import { DemoDataService } from './demo-data.service';
   providedIn: 'root',
 })
 export class ReservaService {
-  private readonly apiUrl = 'https://mesalivre-api.onrender.com/api';
+  private readonly apiUrl = 'http://192.168.1.233:8080/api';
 
   constructor(
     private http: HttpClient,
