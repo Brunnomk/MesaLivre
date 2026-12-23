@@ -9,7 +9,7 @@ import { DemoDataService } from './demo-data.service';
   providedIn: 'root',
 })
 export class MesaService {
-  private readonly apiUrl = 'http://192.168.1.233:8080/api';
+  private readonly apiUrl = '/api';
 
   constructor(
     private http: HttpClient,

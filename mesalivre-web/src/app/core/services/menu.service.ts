@@ -34,7 +34,7 @@ export interface RestaurantePublicoResponse {
 @Injectable({ providedIn: 'root' })
 export class MenuService {
   private readonly http = inject(HttpClient);
-  private readonly baseApi = 'http://192.168.1.233:8080/api';
+  private readonly baseApi = '/api';
 
   listarMenuDia(restauranteId: number, data: string): Observable<MenuDiaItem[]> {
     const params = new HttpParams()
