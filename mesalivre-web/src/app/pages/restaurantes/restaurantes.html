@@ -121,6 +121,13 @@
             <div class="actions-cell">
               <button
                 type="button"
+                class="secondary-button"
+                (click)="abrirMenuDia(restaurante)"
+              >
+                Menu do Dia
+              </button>
+              <button
+                type="button"
                 class="delete-button"
                 (click)="excluirRestaurante(restaurante)"
               >
@@ -137,3 +144,58 @@
     </section>
   </section>
 </main>
+
+      @if (menuRestauranteSelecionado; as r) {
+        <section class="menu-dia-panel" style="margin-top: 1.5rem; padding: 1rem; border: 1px solid #d1d5db; border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <div>
+              <h3 style="margin: 0;">Menu do Dia — {{ r.nome }}</h3>
+              <small>Link público: <a [href]="urlMenuPublico(r.id)" target="_blank" rel="noopener">{{ urlMenuPublico(r.id) }}</a></small>
+            </div>
+            <button type="button" (click)="fecharMenuDia()">Fechar</button>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; align-items: center; margin: 1rem 0; flex-wrap: wrap;">
+            <input type="date" [(ngModel)]="menuData" (change)="carregarMenuDia()" />
+            <button type="button" (click)="duplicarDeOntem()">Duplicar de ontem</button>
+            @if (menuMensagem) {
+              <span>{{ menuMensagem }}</span>
+            }
+          </div>
+
+          <div style="display: flex; gap: 1.5rem; align-items: flex-start; flex-wrap: wrap;">
+            <form (ngSubmit)="criarPrato()" style="flex: 1 1 320px; display: grid; gap: 0.5rem;">
+              <input type="text" placeholder="Nome do prato" [(ngModel)]="novoPratoNome" name="nomePrato" required />
+              <input type="text" placeholder="Descrição" [(ngModel)]="novoPratoDescricao" name="descricao" />
+              <input type="number" step="0.01" placeholder="Preço" [(ngModel)]="novoPratoPreco" name="preco" required />
+              <input type="text" placeholder="Alérgenos (ex: glúten, lactose)" [(ngModel)]="novoPratoAlergenos" name="alergenos" />
+              <button type="submit">Adicionar prato</button>
+            </form>
+
+            <div style="text-align: center;">
+              <img [src]="qrCodeUrl(r.id)" [alt]="'QR Code ' + r.nome" width="160" height="160" />
+              <div><small>QR Code do menu</small></div>
+            </div>
+          </div>
+
+          @if (menuCarregando) {
+            <p style="margin-top: 1rem;">A carregar...</p>
+          } @else {
+            <ul style="list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: 0.5rem;">
+              @for (item of menuItens; track item.id) {
+                <li style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.6rem; border: 1px solid #e5e7eb; border-radius: 6px;">
+                  <div>
+                    <strong>{{ item.nomePrato }}</strong> — {{ item.preco }}
+                    @if (item.alergenos) {
+                      <div><small>Alérgenos: {{ item.alergenos }}</small></div>
+                    }
+                  </div>
+                  <button type="button" (click)="alternarEsgotado(item)">
+                    {{ item.esgotado ? 'Marcar disponível' : 'Marcar esgotado' }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
