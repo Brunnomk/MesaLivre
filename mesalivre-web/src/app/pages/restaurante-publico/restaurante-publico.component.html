@@ -1,0 +1,43 @@
+<section class="public-menu">
+  @if (loading()) {
+    <p class="status">A carregar menu do dia...</p>
+  } @else if (erro()) {
+    <p class="status erro">{{ erro() }}</p>
+  } @else if (dados(); as r) {
+    <header class="header">
+      <h1>{{ r.nome }}</h1>
+      @if (r.endereco) {
+        <p class="meta">{{ r.endereco }}</p>
+      }
+      @if (r.telefone) {
+        <p class="meta">{{ r.telefone }}</p>
+      }
+    </header>
+
+    @if (r.menuDoDia.length === 0) {
+      <p class="status">Sem itens publicados no menu de hoje.</p>
+    } @else {
+      <ul class="lista">
+        @for (item of r.menuDoDia; track item.id) {
+          <li class="card" [class.esgotado]="item.esgotado">
+            <div class="topo">
+              <h2>{{ item.nomePrato }}</h2>
+              <span class="preco">{{ item.preco | number:'1.2-2' }} €</span>
+            </div>
+            @if (item.descricao) {
+              <p class="descricao">{{ item.descricao }}</p>
+            }
+            <div class="rodape">
+              @if (item.alergenos) {
+                <span class="alergenos">Alérgenos: {{ item.alergenos }}</span>
+              }
+              @if (item.esgotado) {
+                <span class="badge">Esgotado</span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

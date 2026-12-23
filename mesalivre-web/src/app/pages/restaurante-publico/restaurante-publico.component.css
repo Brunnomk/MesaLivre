@@ -1,0 +1,99 @@
+.public-menu {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.header {
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 0.75rem;
+}
+
+.header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.5rem;
+}
+
+.meta {
+  margin: 0.15rem 0;
+  color: #4b5563;
+  font-size: 0.9rem;
+}
+
+.lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: #fff;
+}
+
+.card.esgotado {
+  opacity: 0.65;
+  background: #f9fafb;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.topo h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.preco {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.descricao {
+  margin: 0.4rem 0 0;
+  color: #374151;
+  font-size: 0.92rem;
+}
+
+.rodape {
+  margin-top: 0.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.alergenos {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.badge {
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.status {
+  text-align: center;
+  color: #4b5563;
+  padding: 2rem 0;
+}
+
+.status.erro {
+  color: #b91c1c;
+}

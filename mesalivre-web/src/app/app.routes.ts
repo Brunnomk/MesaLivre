@@ -12,6 +12,7 @@ import { NovoCliente } from './pages/novo-cliente/novo-cliente';
 import { Restaurantes } from './pages/restaurantes/restaurantes';
 import { NovoRestaurante } from './pages/novo-restaurante/novo-restaurante';
 import { Disponibilidade } from './pages/disponibilidade/disponibilidade';
+import { RestaurantePublicoComponent } from './pages/restaurante-publico/restaurante-publico.component';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -26,6 +27,10 @@ export const routes: Routes = [
   {
     path: 'cadastro',
     component: Cadastro,
+  },
+  {
+    path: 'r/:id',
+    component: RestaurantePublicoComponent,
   },
   {
     path: 'dashboard',
