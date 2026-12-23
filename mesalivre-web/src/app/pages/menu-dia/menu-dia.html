@@ -1,0 +1,138 @@
+<main class="menu-page">
+  <app-sidebar></app-sidebar>
+
+  <section class="content">
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">Cardápio dinâmico</span>
+        <h1>Menu do Dia</h1>
+        <p>Atualize pratos, preços e disponibilidade em tempo real — o QR Code não muda.</p>
+      </div>
+
+      @if (restaurantes.length > 0) {
+        <div class="restaurant-select">
+          <label for="restSelect">Restaurante</label>
+          <select
+            id="restSelect"
+            [(ngModel)]="restauranteSelecionadoId"
+            (ngModelChange)="aoTrocarRestaurante()"
+          >
+            @for (r of restaurantes; track r.id) {
+              <option [ngValue]="r.id">{{ r.nome }}</option>
+            }
+          </select>
+        </div>
+      }
+    </header>
+
+    @if (erro) {
+      <p class="error-banner">{{ erro }}</p>
+    }
+
+    <section class="card form-card">
+      <h2>Novo prato / item</h2>
+      <form class="menu-form" (ngSubmit)="adicionarItem()">
+        <input
+          type="text"
+          name="nome"
+          placeholder="Ex: Bacalhau à Brás"
+          [(ngModel)]="novoItem.nome"
+          required
+        />
+        <input
+          type="number"
+          name="preco"
+          step="0.01"
+          min="0.01"
+          placeholder="Preço"
+          [(ngModel)]="novoItem.preco"
+          required
+        />
+        <select name="categoria" [(ngModel)]="novoItem.categoria">
+          <option value="PRATO_DO_DIA">Prato do dia</option>
+          <option value="ENTRADA">Entrada</option>
+          <option value="SOBREMESA">Sobremesa</option>
+          <option value="BEBIDA">Bebida</option>
+        </select>
+        <input
+          type="text"
+          name="descricao"
+          class="full-width"
+          placeholder="Descrição opcional"
+          [(ngModel)]="novoItem.descricao"
+        />
+        <button type="submit" [disabled]="salvando || !restauranteSelecionadoId">
+          {{ salvando ? 'Salvando...' : 'Adicionar ao menu' }}
+        </button>
+      
+<div class="campo-imagem">
+  <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
+  @if (previewUrl) {
+    <img [src]="previewUrl" alt="Pré-visualização do prato" class="thumb-preview" />
+  }
+</div>
+
+</form>
+
+<section class="qr-card" style="display:flex;gap:16px;align-items:center;padding:16px;margin:16px 0;border:1px solid #e2e8f0;border-radius:12px;background:#fff;">
+  <img [src]="qrCodeUrl" alt="QR Code do Menu do Dia" width="140" height="140" />
+  <div class="qr-info">
+    <strong>QR Code do cardápio</strong>
+    <p style="margin:4px 0 8px;color:#475569;">{{ urlPublica }}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" (click)="copiarLinkPublico()">
+        {{ copiado ? 'Copiado!' : 'Copiar link' }}
+      </button>
+      <a [href]="urlPublica" target="_blank" rel="noopener">
+        Abrir /r/{{ restauranteSelecionadoId ?? 3 }}
+      </a>
+    </div>
+  </div>
+</section>
+
+    </section>
+
+    <section class="card list-card">
+      <h2>Itens cadastrados</h2>
+
+      @if (carregando) {
+        <p class="muted">Carregando menu...</p>
+      } @else if (itens.length === 0) {
+        <p class="muted">Nenhum item cadastrado para este restaurante.</p>
+      } @else {
+        <div class="menu-list">
+          @for (item of itens; track item.id) {
+            <article class="menu-row" [class.off]="!item.disponivelHoje">
+              <div class="info">
+                <strong>{{ item.nome }}</strong>
+                <small>{{ item.categoria }} · {{ item.preco.toFixed(2) }}</small>
+                @if (item.descricao) {
+                  <p>{{ item.descricao }}</p>
+                }
+              </div>
+
+              <div class="actions">
+                <button
+                  type="button"
+                  class="toggle-btn"
+                  [class.active]="item.disponivelHoje"
+                  (click)="alternarDisponibilidade(item)"
+                >
+                  {{ item.disponivelHoje ? 'Disponível hoje' : 'Indisponível' }}
+                </button>
+                <button type="button" class="delete-btn" (click)="excluirItem(item)">
+                  Excluir
+                </button>
+              </div>
+            </article>
+          
+  @if (item.imagemUrl) {
+    <img [src]="item.imagemUrl" [alt]="item.nome" class="thumb-item" />
+  }
+
+}
+        </div>
+      }
+    </section>
+  </section>
+</main>
