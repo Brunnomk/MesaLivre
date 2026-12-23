@@ -12,6 +12,7 @@ import com.brunno.mesalivre.repository.RestauranteRepository;
 import com.brunno.mesalivre.security.TenantContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -61,13 +62,14 @@ public class ReservaService {
                 .orElseThrow(() -> new RuntimeException("Reserva não encontrada"));
     }
 
+    @Transactional
     public Reserva criar(Long restauranteId, Long mesaId, Long clienteId, Reserva reserva) {
         Long tenantId = resolverTenantId(restauranteId);
 
         Restaurante restaurante = restauranteRepository.findById(tenantId)
                 .orElseThrow(() -> new RuntimeException("Restaurante não encontrado"));
 
-        Mesa mesa = mesaRepository.findByIdAndRestauranteId(mesaId, tenantId)
+        Mesa mesa = mesaRepository.findByIdAndRestauranteIdForUpdate(mesaId, tenantId)
                 .orElseThrow(() -> new RuntimeException("Mesa não encontrada para este restaurante"));
 
         Cliente cliente = clienteRepository.findByIdAndRestauranteId(clienteId, tenantId)
